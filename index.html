@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FE新シラバス用語リスト</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --sub: #555;
+    --border: #e0e0e0;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --tag-bg: #f1f5f9;
+    --tag-text: #475569;
+    --checked: #16a34a;
+    --checked-bg: #f0fdf4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --text: #e8e8e8;
+      --sub: #999;
+      --border: #2a2a2a;
+      --accent: #60a5fa;
+      --accent-light: #1e293b;
+      --tag-bg: #1e293b;
+      --tag-text: #94a3b8;
+      --checked: #4ade80;
+      --checked-bg: #052e16;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+  .container { max-width: 640px; margin: 0 auto; padding: 16px; }
+  header {
+    padding: 20px 0 16px;
+    border-bottom: 2px solid var(--accent);
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: var(--sub); margin-top: 4px; }
+  .stats {
+    display: flex; gap: 12px; margin: 12px 0 20px;
+    font-size: 13px; color: var(--sub);
+  }
+  .stats span { background: var(--tag-bg); padding: 4px 10px; border-radius: 6px; }
+  .filter-bar {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 4px;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--sub);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .category {
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .cat-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cat-header:active { background: var(--accent-light); }
+  .cat-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .cat-count {
+    font-size: 12px; color: var(--sub);
+    background: var(--tag-bg); padding: 2px 8px; border-radius: 10px;
+    margin-left: 8px;
+  }
+  .cat-arrow {
+    margin-left: 8px; font-size: 12px; color: var(--sub);
+    transition: transform 0.2s;
+  }
+  .cat-arrow.open { transform: rotate(180deg); }
+  .cat-body { display: none; }
+  .cat-body.open { display: block; }
+  .term-item {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 10px;
+    transition: background 0.15s;
+  }
+  .term-item.checked-item { background: var(--checked-bg); }
+  .term-check {
+    flex-shrink: 0;
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .term-check.checked {
+    background: var(--checked);
+    border-color: var(--checked);
+  }
+  .term-check.checked::after {
+    content: '✓'; color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .term-content { flex: 1; min-width: 0; }
+  .term-name { font-size: 14px; font-weight: 600; word-break: break-all; }
+  .term-desc { font-size: 13px; color: var(--sub); margin-top: 2px; }
+  .term-tag {
+    display: inline-block; font-size: 11px;
+    background: var(--tag-bg); color: var(--tag-text);
+    padding: 1px 6px; border-radius: 4px; margin-top: 4px;
+  }
+  .search-box {
+    width: 100%; padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--sub); }
+  .progress-bar {
+    height: 4px; background: var(--border); border-radius: 2px;
+    margin-bottom: 20px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--checked); border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .empty-msg { text-align: center; padding: 40px 16px; color: var(--sub); font-size: 14px; }
+  footer { text-align: center; padding: 24px 0; font-size: 12px; color: var(--sub); }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+const DATA = [
+  {
+    cat: "AI・機械学習・ディープラーニング",
+    icon: "🤖",
+    terms: [
+      { name: "教師あり学習", desc: "正解ラベル付きデータで学習する手法（回帰・分類）" },
+      { name: "教師なし学習", desc: "ラベルなしデータからパターンを見つける（クラスタリング・次元削減）" },
+      { name: "強化学習", desc: "試行錯誤で報酬を最大化する学習手法" },
+      { name: "線形回帰", desc: "直線で連続値を予測するモデル" },
+      { name: "ロジスティック回帰", desc: "分類問題に使う確率ベースの回帰モデル" },
+      { name: "決定木", desc: "条件分岐の木構造で分類・回帰を行うモデル" },
+      { name: "ランダムフォレスト", desc: "複数の決定木を組み合わせて精度を上げるアンサンブル手法" },
+      { name: "SVM（サポートベクトルマシン）", desc: "データを分離する最適な境界面を求める分類手法" },
+      { name: "主成分分析", desc: "高次元データの次元を削減する手法" },
+      { name: "過学習", desc: "訓練データに適合しすぎて汎化性能が低下する現象" },
+      { name: "交差検証", desc: "データを分割して繰り返し検証する評価手法" },
+      { name: "ホールドアウト検証", desc: "訓練用とテスト用にデータを分割して検証する手法" },
+      { name: "ROC曲線", desc: "分類モデルの性能を視覚化する曲線" },
+      { name: "CNN（畳み込みニューラルネットワーク）", desc: "画像認識に強いニューラルネットワーク" },
+      { name: "RNN（リカレントニューラルネットワーク）", desc: "時系列・文章など順序データに強いネットワーク" },
+      { name: "バックプロパゲーション", desc: "誤差逆伝播法。ニューラルネットの重みを調整する手法" },
+      { name: "勾配消失問題", desc: "深い層で勾配が小さくなり学習が進まなくなる問題" },
+      { name: "活性化関数", desc: "ニューロンの出力を決める非線形関数" },
+      { name: "ファインチューニング", desc: "学習済みモデルを別タスク向けに微調整する手法" },
+      { name: "転移学習", desc: "あるタスクで学習した知識を別タスクに活用する手法" },
+      { name: "GAN（敵対的生成ネットワーク）", desc: "生成器と識別器が競い合いデータを生成するモデル" },
+      { name: "基盤モデル", desc: "大量データで事前学習した汎用的なAIモデル" },
+      { name: "拡散モデル", desc: "ノイズからデータを段階的に生成するモデル" },
+      { name: "大規模言語モデル（LLM）", desc: "大量テキストで学習した自然言語処理モデル" },
+      { name: "プロンプトエンジニアリング", desc: "AIへの指示文を工夫して望む出力を得る技術" },
+      { name: "自己教師あり学習", desc: "データ自体から学習信号を生成して学習する手法" },
+      { name: "説明可能なAI（XAI）", desc: "AIの判断根拠を人間に説明可能にする技術" },
+      { name: "ヒューマンインザループ（HITL）", desc: "AI処理に人間の判断を組み込む仕組み" },
+      { name: "ハルシネーション", desc: "AIが事実と異なる内容をもっともらしく生成する現象" },
+      { name: "ディープフェイク", desc: "AIで生成された偽の動画・画像・音声" },
+      { name: "敵対的サンプル", desc: "AIの判断を誤らせるよう意図的に加工された入力データ" },
+      { name: "プロンプトインジェクション", desc: "AIへの指示を改ざんして不正な動作を引き起こす攻撃" },
+      { name: "マルチモーダルAI", desc: "テキスト・画像・音声など複数種のデータを扱えるAI" },
+      { name: "生成AI", desc: "テキスト・画像・音楽などを新たに生成するAI" },
+      { name: "特化型AI / 汎用AI", desc: "特定タスク向けAI vs あらゆるタスクに対応するAI" },
+    ]
+  },
+  {
+    cat: "統計・データサイエンス",
+    icon: "📊",
+    terms: [
+      { name: "歪度・尖度", desc: "分布の左右の偏り（歪度）と尖り具合（尖度）" },
+      { name: "擬似相関", desc: "因果関係がないのに相関があるように見える現象" },
+      { name: "説明変数・目的変数", desc: "予測に使う変数（説明）と予測される変数（目的）" },
+      { name: "尺度（名義・順序・間隔・比例）", desc: "データの測定レベルの4分類" },
+      { name: "仮説検定", desc: "帰無仮説を設定しp値で棄却するか判断する統計的手法" },
+      { name: "最尤推定", desc: "観測データが得られる確率が最大となるパラメータを推定する方法" },
+      { name: "母集団・標本抽出", desc: "調査対象全体（母集団）からサンプルを取り出す手法" },
+      { name: "統計的バイアス", desc: "選択バイアス・情報バイアスなど、推定を歪める系統的な偏り" },
+      { name: "データサイエンスのサイクル", desc: "課題抽出→データ取得→解析→推論→共有→提案の流れ" },
+      { name: "アノテーション", desc: "データにラベルやメタ情報を付与する作業" },
+      { name: "データレイク", desc: "構造化・非構造化データをそのまま蓄積する大規模ストレージ" },
+      { name: "データのサイロ化", desc: "部門ごとにデータが分断され活用できない状態" },
+    ]
+  },
+  {
+    cat: "クラウド・DevOps・インフラ",
+    icon: "☁️",
+    terms: [
+      { name: "IaC（Infrastructure as Code）", desc: "インフラ構成をコードで管理・自動化する手法" },
+      { name: "サーバレス", desc: "サーバ管理不要で関数単位でコードを実行する仕組み" },
+      { name: "コンテナセキュリティ", desc: "コンテナ環境特有のセキュリティ対策" },
+      { name: "DevOps", desc: "開発と運用が協調しリリースサイクルを高速化する文化・手法" },
+      { name: "CI（継続的インテグレーション）", desc: "コード変更を頻繁にビルド・テストする手法" },
+      { name: "CD（継続的デリバリー／デプロイ）", desc: "テスト済みコードを自動で本番環境に反映する手法" },
+      { name: "DevSecOps", desc: "DevOpsにセキュリティを組み込んだ開発手法" },
+      { name: "SRE（サイト信頼性エンジニアリング）", desc: "ソフトウェアエンジニアリングで運用課題を解決するアプローチ" },
+      { name: "カオスエンジニアリング", desc: "本番環境に意図的に障害を起こして耐障害性を検証する手法" },
+      { name: "ソブリンクラウド", desc: "データ主権を確保した国や地域限定のクラウド" },
+      { name: "クラウドネイティブ", desc: "クラウドの特性を前提に設計・開発するアプローチ" },
+      { name: "クラウドバイデフォルト", desc: "政府のシステム調達でクラウド利用を第一に考える方針" },
+      { name: "マイクロサービスアーキテクチャ", desc: "機能ごとに独立した小さなサービスを組み合わせる設計" },
+      { name: "クリーンアーキテクチャ", desc: "依存関係を内側に向けて保守性を高める設計原則" },
+      { name: "ステージング環境", desc: "本番と同等の構成でリリース前にテストする環境" },
+      { name: "MLOps", desc: "機械学習モデルの開発・運用を効率化する手法" },
+      { name: "AIOps", desc: "AIを活用してIT運用を自動化・効率化する手法" },
+    ]
+  },
+  {
+    cat: "セキュリティ",
+    icon: "🔒",
+    terms: [
+      { name: "セキュリティバイデザイン", desc: "設計段階からセキュリティを組み込む考え方" },
+      { name: "ゼロトラスト", desc: "社内外を問わず全てのアクセスを検証するセキュリティモデル（※旧シラバスにもあるが重要）" },
+      { name: "RAT（遠隔操作型ウイルス）", desc: "攻撃者がPCを遠隔操作するマルウェア" },
+      { name: "ファイルレスマルウェア", desc: "ファイルを使わずメモリ上で動作するマルウェア" },
+      { name: "二重脅迫（ダブルエクストーション）", desc: "暗号化＋データ公開で二重に脅すランサムウェア手法" },
+      { name: "パスワードリスト攻撃", desc: "流出したID/パスワードの組を使い回して不正ログインする攻撃" },
+      { name: "OSコマンドインジェクション", desc: "外部入力経由でOSコマンドを実行させる攻撃" },
+      { name: "SEOポイズニング", desc: "悪意あるサイトを検索上位に表示させる攻撃手法" },
+      { name: "パスワードレス認証（FIDO）", desc: "生体認証等でパスワード不要にする認証方式" },
+      { name: "EMV 3-Dセキュア", desc: "オンライン決済時のリスクベース認証の仕組み" },
+      { name: "本人拒否率（FRR）/ 他人受入率（FAR）", desc: "生体認証の精度を示す2つの指標" },
+      { name: "責任共有モデル", desc: "クラウド事業者と利用者の責任範囲の分担" },
+      { name: "サプライチェーンリスク", desc: "取引先や委託先を経由したセキュリティリスク" },
+      { name: "SBOM", desc: "ソフトウェアの構成部品一覧。脆弱性管理に活用" },
+      { name: "3-2-1ルール", desc: "3つのコピー、2種類の媒体、1つはオフサイトに保管するバックアップ原則" },
+      { name: "イミュータブルバックアップ", desc: "書き換え不可能なバックアップ。ランサムウェア対策" },
+      { name: "SPF / DKIM / DMARC", desc: "送信元ドメインを認証するスパム対策技術群" },
+      { name: "ISMAP", desc: "政府情報システム向けクラウドのセキュリティ評価制度" },
+      { name: "サイバーセキュリティフレームワーク（CSF）", desc: "識別→防御→検知→対応→復旧の5機能で整理するNIST発のフレームワーク" },
+      { name: "割れ窓理論", desc: "小さな違反を放置すると大きな問題に繋がるという理論" },
+    ]
+  },
+  {
+    cat: "データベース",
+    icon: "🗄️",
+    terms: [
+      { name: "ドキュメント指向DB", desc: "JSON等の文書単位でデータを格納するNoSQL DB" },
+      { name: "キーバリュー型DB", desc: "キーと値のペアでデータを管理するシンプルなDB" },
+      { name: "グラフDB", desc: "ノードとエッジの関係性でデータを表現するDB" },
+      { name: "列指向DB", desc: "列単位でデータを格納し集計処理に強いDB" },
+      { name: "インメモリDB", desc: "メモリ上にデータを配置して高速処理するDB" },
+      { name: "カバリングインデックス", desc: "インデックスだけでクエリを完結させる手法" },
+      { name: "転置インデックス", desc: "単語→文書の対応表。全文検索に使われる" },
+      { name: "ELT", desc: "Extract/Load/Transform。先にロードしてから加工する手法" },
+      { name: "2相コミットメント", desc: "分散DBでトランザクションの一貫性を保つプロトコル" },
+      { name: "分散ファイルシステム", desc: "複数サーバにまたがるファイル管理の仕組み" },
+    ]
+  },
+  {
+    cat: "ネットワーク",
+    icon: "🌐",
+    terms: [
+      { name: "HTTP/2・HTTP/3", desc: "多重化や暗号化を強化したHTTPの新バージョン" },
+      { name: "WiFi 6 / 6E", desc: "IEEE 802.11ax準拠の高速・多接続対応Wi-Fi規格" },
+      { name: "ローカル5G", desc: "企業や自治体が自ら構築する限定エリアの5G通信" },
+      { name: "eSIM", desc: "物理SIM不要で通信事業者を切り替えられる組み込みSIM" },
+      { name: "死活監視", desc: "サーバやネットワーク機器の稼働状態を継続的に確認すること" },
+    ]
+  },
+  {
+    cat: "UI/UX・情報メディア",
+    icon: "🎨",
+    terms: [
+      { name: "UXデザインの五段階モデル", desc: "戦略→要件→構造→骨格→表層の5層でUXを設計" },
+      { name: "デザインの原則（近接・整列・反復・対比）", desc: "視覚デザインの基本4原則" },
+      { name: "レスポンシブWebデザイン", desc: "画面サイズに応じてレイアウトが変化するWebデザイン" },
+      { name: "ワイヤーフレーム", desc: "画面の構成要素を配置した設計図" },
+      { name: "カスタマージャーニーマップ", desc: "顧客の体験を時系列で可視化する図" },
+      { name: "ペルソナ", desc: "ターゲットユーザーの典型像を具体的に描いた架空の人物像" },
+      { name: "NUI（Natural User Interface）", desc: "タッチ・ジェスチャー等の自然な操作によるインタフェース" },
+      { name: "MR（複合現実）", desc: "現実と仮想を融合させて表示する技術" },
+      { name: "メタバース", desc: "仮想空間で人々が交流・活動するデジタル空間" },
+    ]
+  },
+  {
+    cat: "開発手法・設計",
+    icon: "⚙️",
+    terms: [
+      { name: "SOLID原則", desc: "オブジェクト指向設計の5つの基本原則（単一責任、開放閉鎖等）" },
+      { name: "ドメイン駆動設計（DDD）", desc: "業務領域（ドメイン）を中心に据えた設計手法" },
+      { name: "テスト駆動開発（TDD）", desc: "テストを先に書いてから実装する開発手法" },
+      { name: "モブプログラミング", desc: "チーム全員で1台のPCを使ってコードを書く手法" },
+      { name: "スクラム", desc: "プロダクトオーナー、開発者、スクラムマスターの3役で進めるアジャイル手法" },
+      { name: "リファクタリング", desc: "外部動作を変えずにコードの内部構造を改善すること" },
+      { name: "ファジング", desc: "不正なデータを大量入力してバグや脆弱性を発見するテスト手法" },
+      { name: "サイクロマティック複雑度", desc: "プログラムの分岐の複雑さを数値化する指標" },
+      { name: "PWA", desc: "Webアプリをネイティブアプリのように使える技術" },
+      { name: "ローコード / ノーコード", desc: "コードをほぼ書かずにアプリを開発できるツール・手法" },
+    ]
+  },
+  {
+    cat: "経営・ビジネス戦略",
+    icon: "📈",
+    terms: [
+      { name: "DX（デジタルトランスフォーメーション）", desc: "デジタル技術で企業活動やビジネスモデルを変革すること" },
+      { name: "VRIO分析", desc: "経営資源の価値・希少性・模倣困難性・組織で競争力を分析" },
+      { name: "STP分析", desc: "セグメンテーション→ターゲティング→ポジショニングのマーケティング手法" },
+      { name: "デザイン思考", desc: "ユーザー中心に課題を発見・解決する創造的アプローチ" },
+      { name: "ダイナミックプライシング", desc: "需要に応じてリアルタイムに価格を変動させる手法" },
+      { name: "ESG投資", desc: "環境・社会・ガバナンスを考慮した投資手法" },
+      { name: "SDGs", desc: "2030年までの持続可能な開発目標（17目標）" },
+      { name: "サーキュラーエコノミー", desc: "廃棄を最小化し資源を循環させる経済モデル" },
+      { name: "リスキリング", desc: "新しい職務に必要なスキルを習得すること" },
+      { name: "DE&I", desc: "多様性・公平性・包括性。組織の多様な人材活用の考え方" },
+      { name: "カーボンニュートラル", desc: "CO2排出量を実質ゼロにすること" },
+      { name: "デジタルツイン", desc: "現実の物体や環境をデジタル空間に再現する技術" },
+      { name: "エッジコンピューティング", desc: "端末に近い場所でデータを処理し遅延を低減する技術" },
+      { name: "MaaS", desc: "複数の交通手段を一元的に提供するサービス" },
+      { name: "スマートシティ", desc: "ICTを活用して都市の機能やサービスを効率化する取組み" },
+    ]
+  },
+  {
+    cat: "法務・倫理・制度",
+    icon: "⚖️",
+    terms: [
+      { name: "中小受託取引適正化法（取適法）", desc: "旧・下請法を改称。中小企業の取引を適正化する法律" },
+      { name: "仮名加工情報", desc: "個人を特定できないよう加工した情報。一定条件で利活用可能" },
+      { name: "フリーランス・事業者間取引適正化等法", desc: "フリーランスの取引条件を保護する法律" },
+      { name: "情報流通プラットフォーム対処法", desc: "旧プロバイダ責任制限法。発信者情報開示や削除手続を規定" },
+      { name: "適格請求書等保存方式（インボイス制度）", desc: "消費税の仕入税額控除に適格請求書が必要な制度" },
+      { name: "エコーチェンバー", desc: "同じ意見ばかりが反響して信念が強化される現象" },
+      { name: "フィルターバブル", desc: "アルゴリズムにより自分好みの情報ばかり表示される現象" },
+      { name: "ELSI", desc: "倫理的・法的・社会的課題。新技術導入時に考慮すべき論点" },
+      { name: "ファクトチェック", desc: "情報の真偽を検証する活動" },
+    ]
+  },
+  {
+    cat: "その他（HW・アルゴリズム等）",
+    icon: "🔧",
+    terms: [
+      { name: "B木 / AVL木", desc: "DBのインデックスに使われる平衡木データ構造" },
+      { name: "ダイクストラ法", desc: "重み付きグラフの最短経路を求めるアルゴリズム" },
+      { name: "ベルマンフォード法", desc: "負の重みにも対応した最短経路アルゴリズム" },
+      { name: "形態素解析", desc: "文を最小意味単位（形態素）に分割する自然言語処理" },
+      { name: "n-gram", desc: "テキストをn文字（語）ずつ区切って扱う手法" },
+      { name: "シングルボードコンピュータ（SBC）", desc: "1枚の基板に主要部品を搭載した小型PC（Raspberry Pi等）" },
+      { name: "ヘッドマウントディスプレイ", desc: "頭部に装着する映像表示装置。VR/AR/MR用" },
+      { name: "ハプティックデバイス", desc: "触覚フィードバックを提供する入力デバイス" },
+      { name: "フォールトマスキング", desc: "障害が発生しても外部に影響させない設計手法" },
+      { name: "SLO / SLI", desc: "サービスレベル目標（SLO）とその測定指標（SLI）" },
+      { name: "テーラリング", desc: "標準プロセスをプロジェクトに合わせてカスタマイズすること" },
+      { name: "Fit to Standard", desc: "パッケージの標準機能に業務を合わせる導入方針" },
+    ]
+  }
+];
+
+const app = document.getElementById('app');
+let checkedTerms = {};
+try { checkedTerms = JSON.parse(localStorage.getItem('ipa_checked') || '{}'); } catch(e) {}
+let openCats = {};
+let filter = 'all';
+let search = '';
+
+function saveChecked() {
+  try { localStorage.setItem('ipa_checked', JSON.stringify(checkedTerms)); } catch(e) {}
+}
+
+function totalTerms() { return DATA.reduce((s,c) => s + c.terms.length, 0); }
+function checkedCount() { return Object.keys(checkedTerms).filter(k => checkedTerms[k]).length; }
+
+function getFilteredData() {
+  let data = DATA;
+  if (filter !== 'all') {
+    data = data.filter(c => c.cat === filter);
+  }
+  if (search) {
+    const q = search.toLowerCase();
+    data = data.map(c => ({
+      ...c,
+      terms: c.terms.filter(t =>
+        t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q)
+      )
+    })).filter(c => c.terms.length > 0);
+  }
+  return data;
+}
+
+function render() {
+  const filtered = getFilteredData();
+  const total = totalTerms();
+  const done = checkedCount();
+  const pct = total ? Math.round(done / total * 100) : 0;
+
+  let html = `
+    <header>
+      <h1>📘 FE 新シラバス用語リスト</h1>
+      <p>シラバス Ver.9.0〜9.2 で追加・変更された用語</p>
+    </header>
+    <div class="stats">
+      <span>全 ${total} 語</span>
+      <span>✅ ${done} / ${total}（${pct}%）</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <input type="text" class="search-box" placeholder="🔍 用語を検索…" value="${search}" oninput="onSearch(this.value)">
+    <div class="filter-bar">
+      <button class="filter-btn ${filter==='all'?'active':''}" onclick="setFilter('all')">すべて</button>
+      ${DATA.map(c => `<button class="filter-btn ${filter===c.cat?'active':''}" onclick="setFilter('${c.cat.replace(/'/g,"\\'")}')"">${c.icon} ${c.cat.replace(/・.+/,'')}</button>`).join('')}
+    </div>
+  `;
+
+  if (filtered.length === 0) {
+    html += '<div class="empty-msg">該当する用語がありません</div>';
+  }
+
+  filtered.forEach(c => {
+    const isOpen = openCats[c.cat] || search.length > 0;
+    const catChecked = c.terms.filter(t => checkedTerms[t.name]).length;
+    html += `
+      <div class="category">
+        <div class="cat-header" onclick="toggleCat('${c.cat.replace(/'/g,"\\'")}')">
+          <span class="cat-title">${c.icon} ${c.cat}</span>
+          <span class="cat-count">${catChecked}/${c.terms.length}</span>
+          <span class="cat-arrow ${isOpen?'open':''}">▼</span>
+        </div>
+        <div class="cat-body ${isOpen?'open':''}">
+          ${c.terms.map(t => `
+            <div class="term-item ${checkedTerms[t.name]?'checked-item':''}">
+              <div class="term-check ${checkedTerms[t.name]?'checked':''}" onclick="toggleCheck('${t.name.replace(/'/g,"\\'")}')"></div>
+              <div class="term-content">
+                <div class="term-name">${highlight(t.name)}</div>
+                <div class="term-desc">${highlight(t.desc)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  html += `<footer>出典: IPA シラバス Ver.9.0〜9.2 変更箇所より作成<br>チェックはブラウザに保存されます</footer>`;
+  app.innerHTML = html;
+}
+
+function highlight(text) {
+  if (!search) return text;
+  const q = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(q, 'gi'), m => `<mark style="background:#fde68a;color:#000;border-radius:2px;padding:0 2px">${m}</mark>`);
+}
+
+window.toggleCat = function(cat) {
+  openCats[cat] = !openCats[cat];
+  render();
+};
+
+window.toggleCheck = function(name) {
+  checkedTerms[name] = !checkedTerms[name];
+  saveChecked();
+  render();
+};
+
+window.setFilter = function(f) {
+  filter = f;
+  render();
+};
+
+window.onSearch = function(v) {
+  search = v;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
